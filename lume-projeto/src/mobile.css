@@ -149,7 +149,7 @@
     animation-duration: 0.45s;
   }
   .hero .kicker {
-    font-size: 0.695rem;
+    font-size: var(--fs-meta);
     line-height: 1.45;
     letter-spacing: 0.205em;
     text-shadow: 0 1px 9px #1c0a04;
@@ -458,16 +458,8 @@
   footer a {
     min-height: 44px;
   }
-  .team article {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
   .team article h3 {
     line-height: 1.06;
-  }
-  .team article p {
-    margin-bottom: auto;
   }
   .team .heart {
     min-width: 40px;
@@ -547,7 +539,7 @@
     min-height: max(515px, calc(100svh - var(--bar)));
   }
   .hero .kicker {
-    font-size: 0.64rem;
+    font-size: 0.72rem;
   }
   .hero h1 {
     font-size: clamp(2.7rem, 13.2vw, 3.25rem);
@@ -569,7 +561,7 @@
 }
 @media screen and (max-width: 360px) {
   .phoneDock > * {
-    font-size: 0.74rem;
+    font-size: var(--fs-meta);
   }
   header .logo {
     font-size: 1.72rem;
@@ -632,7 +624,8 @@
     font-size: 1.5rem;
   }
   header .logo small {
-    font-size: 0.43rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
     margin-top: 4px;
   }
   header .navend .mobile.icon {
@@ -671,7 +664,7 @@
     align-items: start;
   }
   .hero .kicker {
-    font-size: 0.62rem;
+    font-size: 0.72rem;
   }
   .salon .hero h1 {
     font-size: clamp(2.25rem, min(7.1vw, 14svh), 4.1rem);
@@ -778,6 +771,9 @@
   .transformLook h2,
   .gallery h2 {
     align-self: flex-start;
+  }
+  .salon .transformLook {
+    align-items: stretch;
   }
   .salon .contrast .transformLook .tabs {
     flex-wrap: wrap;

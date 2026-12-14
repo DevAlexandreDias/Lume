@@ -70,6 +70,13 @@ const mask = (s: string) =>
     .slice(0, 11)
     .replace(/^(\d{2})(\d)/, "($1) $2")
     .replace(/(\d{4,5})(\d{4})$/, "$1-$2");
+function FieldError({ text }: { text?: string }) {
+  return text ? (
+    <span className="fieldError" role="alert">
+      {text}
+    </span>
+  ) : null;
+}
 const schema = z.object({
   name: z
     .string()
@@ -108,6 +115,7 @@ function Details({
   return (
     <form
       id="details"
+      noValidate
       onChange={(e) => {
         const fields = new FormData(e.currentTarget);
         const changed = Object.fromEntries(
@@ -152,14 +160,20 @@ function Details({
         </label>
       )}
       <label className="wide">
-        Nome completo *<input autoComplete="off" {...register("name")} />
-        {errors.name?.message}
+        Nome completo *
+        <input
+          autoComplete="off"
+          aria-invalid={!!errors.name}
+          {...register("name")}
+        />
+        <FieldError text={errors.name?.message} />
       </label>
       <label>
         WhatsApp *
         <input
           placeholder="(83) 90000-0000"
           inputMode="tel"
+          aria-invalid={!!errors.phone}
           {...register("phone", {
             setValueAs: mask,
             onChange: (e) => {
@@ -167,12 +181,18 @@ function Details({
             },
           })}
         />
-        {errors.phone?.message}
+        <FieldError text={errors.phone?.message} />
       </label>
       <label>
         E-mail opcional
-        <input inputMode="email" autoCapitalize="none" {...register("email")} />
-        {errors.email?.message}
+        <input
+          type="email"
+          inputMode="email"
+          autoCapitalize="none"
+          aria-invalid={!!errors.email}
+          {...register("email")}
+        />
+        <FieldError text={errors.email?.message} />
       </label>
       <label>
         Comprimento

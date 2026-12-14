@@ -109,7 +109,7 @@ const staff = (d: Data, v: Visit) =>
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="panel">
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {children}
     </section>
   );
@@ -232,7 +232,8 @@ function Overview({ open }: Open) {
                   dataKey="day"
                   tickLine={false}
                   axisLine={false}
-                  fontSize={12}
+                  interval={0}
+                  fontSize={11}
                 />
                 <YAxis
                   width={43}

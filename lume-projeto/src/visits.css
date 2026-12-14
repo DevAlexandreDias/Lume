@@ -99,11 +99,13 @@
   background: var(--ink);
   color: white;
 }
-.option:hover,
-.visit > button:hover,
-.times button:hover,
-.days button:enabled:hover {
-  background: var(--soft);
+@media (hover: hover) {
+  .option:hover,
+  .visit > button:hover,
+  .times button:hover,
+  .days button:enabled:hover {
+    background: var(--soft);
+  }
 }
 .month,
 .days {

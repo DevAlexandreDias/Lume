@@ -700,7 +700,7 @@ function Studio() {
         <div className="wrap">
           <div className="footgrid">
             <Logo />
-            <div>
+            <div className="contact">
               <h3>Contato</h3>
               <p>
                 <MapPin />
@@ -712,18 +712,22 @@ function Studio() {
               </p>
               <WhatsApp>WhatsApp · {cfg.phone}</WhatsApp>
             </div>
-            <div>
+            <div className="hours">
               <h3>Atendimento</h3>
               <p>
                 <Clock3 />
                 Terça a sexta · {clock(cfg.open)} – {clock(cfg.close)}
               </p>
               <p>
+                <Clock3 />
                 Sábado · {clock(cfg.open)} – {clock(cfg.sat)}
               </p>
-              <p>Domingo e segunda · Fechado</p>
+              <p>
+                <Clock3 />
+                Domingo e segunda · Fechado
+              </p>
             </div>
-            <div>
+            <div className="footlinks">
               <button onClick={() => ui({ account: true })}>
                 Meus horários
               </button>

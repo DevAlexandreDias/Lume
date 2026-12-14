@@ -9,6 +9,10 @@
   --line: #ded6ce;
   --display: "Cormorant Garamond", serif;
   --body: "Manrope Variable", sans-serif;
+  /* Type scale: nothing readable goes below --fs-meta (12px). */
+  --fs-meta: 0.75rem;
+  --fs-small: 0.9rem;
+  --fs-tagline: 0.62rem;
   font-family: var(--body);
   color: var(--ink);
   background: var(--paper);
@@ -130,24 +134,30 @@ p {
   background: var(--gold);
   color: #261911;
 }
-.gold:hover {
-  background: #fce1c2;
-  box-shadow: 0 5px 25px #e4c29730;
+@media (hover: hover) {
+  .gold:hover {
+    background: #fce1c2;
+    box-shadow: 0 5px 25px #e4c29730;
+  }
 }
 .dark {
   background: var(--ink);
   color: var(--paper);
 }
-.dark:hover {
-  background: #60412f;
+@media (hover: hover) {
+  .dark:hover {
+    background: #60412f;
+  }
 }
 .under {
   border-bottom: 1px solid currentColor;
   padding: 4px 0;
   font-weight: 550;
 }
-.under:hover {
-  opacity: 0.69;
+@media (hover: hover) {
+  .under:hover {
+    opacity: 0.69;
+  }
 }
 .icon {
   height: 40px;
@@ -155,8 +165,10 @@ p {
   flex-shrink: 0;
   border-radius: 100%;
 }
-.icon:hover {
-  background: #a5826222;
+@media (hover: hover) {
+  .icon:hover {
+    background: #a5826222;
+  }
 }
 .line {
   min-height: 44px;
@@ -164,10 +176,12 @@ p {
   color: var(--gold);
   padding: 11px 23px;
 }
-.line:hover,
-.pager button:hover {
-  background: var(--gold);
-  color: var(--ink);
+@media (hover: hover) {
+  .line:hover,
+  .pager button:hover {
+    background: var(--gold);
+    color: var(--ink);
+  }
 }
 header {
   position: fixed;
@@ -200,7 +214,7 @@ header.stuck .wrap {
   padding-left: 0.1em;
 }
 .logo small {
-  font: 550 0.62rem var(--body);
+  font: 550 var(--fs-tagline) var(--body);
   letter-spacing: 0.42em;
   margin-top: 8px;
 }
@@ -231,13 +245,21 @@ nav button:after {
   background: var(--gold);
   transition: 0.3s;
 }
-nav button:hover,
 nav button.current {
   color: var(--gold);
 }
-nav button.current:after,
-nav button:hover:after {
+@media (hover: hover) {
+  nav button:hover {
+    color: var(--gold);
+  }
+}
+nav button.current:after {
   width: 100%;
+}
+@media (hover: hover) {
+  nav button:hover:after {
+    width: 100%;
+  }
 }
 .navend {
   gap: 1.15vw;
@@ -416,8 +438,10 @@ nav button:hover:after {
     scale 1s,
     filter 0.5s;
 }
-.photoBox:hover img {
-  scale: 1.035;
+@media (hover: hover) {
+  .photoBox:hover img {
+    scale: 1.035;
+  }
 }
 .tabs {
   display: flex;
@@ -574,8 +598,15 @@ nav button:hover:after {
 .team {
   background: var(--soft);
 }
+/* Each card borrows the rows of the team grid, so names, specialties
+   and links line up across cards even when a name wraps. */
 article {
   position: relative;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: start;
 }
 article > img {
   width: 100%;
@@ -584,10 +615,15 @@ article > img {
 }
 article h3 {
   margin-top: 18px;
+  line-height: 1.05;
 }
 article p {
-  font-size: 0.9rem;
-  margin: 6px 0 15px;
+  font-size: var(--fs-small);
+  margin: 6px 0 14px;
+}
+article .under {
+  justify-self: start;
+  align-self: end;
 }
 .heart {
   position: absolute;
@@ -603,30 +639,75 @@ article p {
   cursor: move;
 }
 .footgrid {
-  display: flex;
-  gap: 35px;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  grid-template-areas: "logo contact hours links";
+  column-gap: clamp(40px, 6vw, 112px);
+  row-gap: 32px;
   align-items: start;
   border-bottom: 1px solid #fff3;
   margin-bottom: 25px;
   padding-bottom: 50px;
+}
+.footgrid > .logo,
+.footgrid > .logoImg {
+  grid-area: logo;
+  justify-self: start;
+}
+.footgrid .contact {
+  grid-area: contact;
+}
+.footgrid .hours {
+  grid-area: hours;
+}
+.footgrid .footlinks {
+  grid-area: links;
+  justify-self: end;
+}
+.footgrid h3 {
+  margin-bottom: 4px;
 }
 .footgrid p,
 .footgrid a,
 .footgrid button {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 15px;
-  font-size: 0.91rem;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
 }
 .footgrid svg {
   width: 17px;
 }
-.footgrid a:hover,
-.footgrid button:hover {
-  text-decoration: underline;
+@media (max-width: 1130px) {
+  .footgrid {
+    grid-template-columns: auto auto auto;
+    grid-template-areas:
+      "logo contact hours"
+      "links contact hours";
+    grid-template-rows: auto 1fr;
+    justify-content: space-between;
+    column-gap: 24px;
+  }
+  .footgrid .footlinks {
+    justify-self: start;
+    align-self: start;
+  }
+}
+@media (max-width: 740px) {
+  .footgrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "logo" "contact" "hours" "links";
+    grid-template-rows: none;
+    row-gap: 30px;
+  }
+}
+@media (hover: hover) {
+  .footgrid a:hover,
+  .footgrid button:hover {
+    text-decoration: underline;
+  }
 }
 footer {
   padding: 75px 0 35px;
@@ -646,8 +727,10 @@ footer {
   background: var(--gold);
   padding: 2px;
 }
-.luna:hover {
-  scale: 1.08;
+@media (hover: hover) {
+  .luna:hover {
+    scale: 1.08;
+  }
 }
 .luna img {
   border-radius: 100%;
@@ -726,8 +809,10 @@ footer {
   border-radius: 25px;
   margin: 3px;
 }
-.chip:hover {
-  background: var(--soft);
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--soft);
+  }
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -818,6 +903,16 @@ body:has(dialog[open]) {
 .fields textarea {
   resize: vertical;
 }
+.fields [aria-invalid="true"] {
+  border-color: #a3352b;
+  box-shadow: 0 0 0 1px #a3352b;
+}
+.fieldError {
+  color: #a3352b;
+  font-size: 0.8rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
 .wide {
   grid-column: 1/-1;
 }
@@ -869,7 +964,8 @@ body:has(dialog[open]) {
     font-size: 2.15rem;
   }
   .logo small {
-    font-size: 0.52rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.36em;
   }
   .hero h1 {
     font-size: 7.7vw;
@@ -1029,7 +1125,7 @@ body:has(dialog[open]) {
     line-height: 1.55;
   }
   .kicker {
-    font-size: 0.68rem;
+    font-size: var(--fs-meta);
     gap: 10px;
   }
   .kicker span {
@@ -1105,8 +1201,7 @@ body:has(dialog[open]) {
     font-size: 1.55rem;
   }
   article p {
-    min-height: 40px;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
   }
   .heart {
     padding: 7px;
@@ -1127,9 +1222,6 @@ body:has(dialog[open]) {
   }
   .fields label {
     font-size: 0.82rem;
-  }
-  .footgrid {
-    flex-direction: column;
   }
   .tabs {
     gap: 16px;
@@ -1270,7 +1362,8 @@ body:has(dialog[open]) {
     font-size: 1.7rem;
   }
   .logo small {
-    font-size: 0.43rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.3em;
   }
 }
 .wa-float,
@@ -1298,13 +1391,17 @@ body:has(dialog[open]) {
   width: 30px;
   height: 30px;
 }
-.wa-float:hover,
-.wa-chat:hover,
-.wa-reserva:hover {
-  background: #08583d;
+@media (hover: hover) {
+  .wa-float:hover,
+  .wa-chat:hover,
+  .wa-reserva:hover {
+    background: #08583d;
+  }
 }
-.wa-float:hover {
-  scale: 1.065;
+@media (hover: hover) {
+  .wa-float:hover {
+    scale: 1.065;
+  }
 }
 .wa-chat {
   font-size: 0.87rem;
