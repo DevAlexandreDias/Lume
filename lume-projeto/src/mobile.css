@@ -1,0 +1,789 @@
+.phoneDock,
+.pageMarks,
+.chatshade,
+.navshade,
+.phoneWeek,
+.pocketAgenda,
+.adminshade {
+  display: none;
+}
+@media screen and (max-width: 980px) {
+  .navshade,
+  .chatshade {
+    position: fixed;
+    inset: 0;
+    display: block;
+    background: rgb(25 14 10 /0.48);
+    backdrop-filter: blur(5px);
+    z-index: 9;
+  }
+  .chatshade {
+    z-index: 12;
+  }
+  .chat {
+    z-index: 13;
+  }
+  header:has(nav.open) {
+    z-index: 12;
+  }
+  body:has(nav.open),
+  body:has(.chat) {
+    overflow: hidden;
+  }
+  nav.open {
+    max-height: calc(100dvh - 85px);
+    padding-block: 12px 24px;
+    gap: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  nav.open > * {
+    display: flex;
+    width: 100%;
+    min-height: 49px;
+    align-items: center;
+    border-bottom: 1px solid #fff2;
+    text-align: left;
+  }
+  nav.open button:after {
+    display: none;
+  }
+  nav.open a {
+    font-size: 0.9rem;
+    border: none;
+    color: var(--gold);
+  }
+}
+@media screen and (max-width: 740px) {
+  :root {
+    --top-safe: env(safe-area-inset-top, 0px);
+    --bottom-safe: env(safe-area-inset-bottom, 0px);
+    --bar: calc(70px + var(--bottom-safe));
+    --header: calc(68px + var(--top-safe));
+    scroll-padding-top: var(--header);
+    scroll-padding-bottom: var(--bar);
+    -webkit-text-size-adjust: 100%;
+  }
+  .salon {
+    padding-bottom: var(--bar);
+    overflow: clip;
+  }
+  .salon .wrap {
+    width: min(89%, 540px);
+  }
+  header {
+    padding-top: var(--top-safe);
+    background: linear-gradient(#13090596, #18090424);
+    border-color: #fff3;
+  }
+  header .wrap,
+  header.stuck .wrap {
+    height: 68px;
+  }
+  header .logo {
+    font-size: 1.98rem;
+  }
+  header .logo small {
+    margin-top: 6px;
+  }
+  .navend {
+    gap: 9px;
+    margin-right: -8px;
+  }
+  .navend .mobile.icon {
+    height: 44px;
+    width: 44px;
+  }
+  .navend .line {
+    padding: 10px 14px;
+    min-height: 41px;
+    letter-spacing: 0.01em;
+    font-size: 0.82rem;
+    background: #130a0845;
+    color: #f8dfc1;
+  }
+  .navend .line:active {
+    background: #130a08b0;
+  }
+  .hero {
+    background: var(--deep);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    touch-action: pan-y pinch-zoom;
+  }
+  .salon .hero .scene {
+    top: 30px;
+    inset-inline: 0;
+    bottom: auto;
+    height: 81%;
+    mask-image: linear-gradient(
+      transparent 0%,
+      #000 9%,
+      #000 65%,
+      transparent 100%
+    );
+  }
+  .salon .hero.slide0 .scene img {
+    object-position: 73% top;
+  }
+  .hero:after {
+    background: linear-gradient(
+      180deg,
+      #160c0850,
+      transparent 30%,
+      #12070215 38%,
+      #140a05b0 62%,
+      #1a0d08ed 84%,
+      #190f0a
+    );
+  }
+  .hero .herowrap {
+    min-height: max(596px, calc(100svh - var(--bar)));
+    height: auto;
+    padding-top: max(238px, calc(100svh - var(--bar) - 402px));
+    padding-bottom: 0;
+    justify-content: flex-end;
+  }
+  .hero .intro {
+    animation-duration: 0.45s;
+  }
+  .hero .kicker {
+    font-size: 0.695rem;
+    line-height: 1.45;
+    letter-spacing: 0.205em;
+    text-shadow: 0 1px 9px #1c0a04;
+  }
+  .hero h1 {
+    font-size: clamp(2.9rem, min(15.05vw, 7.45svh), 4.7rem);
+    margin: 14px 0 15px;
+    line-height: 0.98;
+    overflow-wrap: anywhere;
+  }
+  .hero h1 em {
+    color: #efd0ab;
+  }
+  .hero p {
+    font-size: 1rem;
+    line-height: 1.5;
+    max-width: 100%;
+    width: 100%;
+    color: #f8eee6;
+    text-wrap: pretty;
+  }
+  .hero .actions {
+    margin-top: 25px;
+  }
+  .hero .actions .btn {
+    font-size: 0.97rem;
+    min-height: 54px;
+    width: 100%;
+    padding-inline: 10px;
+    gap: 10px;
+    border-radius: 7px;
+    white-space: normal;
+  }
+  .hero .actions svg {
+    width: 20px;
+  }
+  .hero .actions .under,
+  .hero .pager,
+  .salon .wa-float,
+  .salon .luna {
+    display: none;
+  }
+  .pageMarks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+  }
+  .pageMarks button {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    width: 38px;
+  }
+  .pageMarks i {
+    display: block;
+    background: #f5d5b160;
+    width: 29px;
+    height: 3px;
+    border-radius: 4px;
+    transition: background 0.3s;
+  }
+  .pageMarks button[aria-pressed="true"] i {
+    background: var(--gold);
+  }
+  .phoneDock {
+    display: grid;
+    grid-template-columns: 1fr 1.17fr 1fr 0.95fr;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 8;
+    min-height: var(--bar);
+    padding: 0 max(6px, env(safe-area-inset-right)) var(--bottom-safe)
+      max(6px, env(safe-area-inset-left));
+    background: var(--paper);
+    box-shadow: 0 -4px 24px #21150d12;
+    border-top: 1px solid #2a180b16;
+  }
+  .phoneDock > * {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    grid-template-rows: 27px auto;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink);
+    font-size: 0.775rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .phoneDock svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.6;
+  }
+  .phoneDock .phoneContact {
+    color: #096447;
+  }
+  .phoneContact svg {
+    height: 26px;
+    width: 26px;
+  }
+  .phoneDock img {
+    width: 28px;
+    height: 28px;
+    border-radius: 100%;
+    box-shadow: 0 0 0 1.5px #c9976b;
+  }
+  .phoneDock > *:active {
+    background: var(--soft);
+  }
+  .salon:has(nav.open) .phoneDock {
+    visibility: hidden;
+  }
+  .chat {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    border-radius: 21px 21px 0 0;
+    width: 100%;
+    padding-bottom: var(--bottom-safe);
+    max-height: calc(var(--view-height, 100dvh) - var(--top-safe) - 12px);
+    display: flex;
+    flex-direction: column;
+  }
+  .chatlog {
+    max-height: 54svh;
+    overscroll-behavior: contain;
+    min-height: 0;
+  }
+  .chathead,
+  .wa-chat,
+  .chat form {
+    flex-shrink: 0;
+  }
+  .chathead {
+    padding: 13px 18px;
+  }
+  .chat form {
+    padding: 4px 16px;
+  }
+  .chat form input {
+    font-size: 16px;
+    min-height: 52px;
+  }
+  .chat button:not(.chip) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .keyboard .chat {
+    bottom: auto;
+    top: var(--view-top);
+    max-height: var(--view-height);
+    height: var(--view-height);
+    border-radius: 0;
+    padding: 0;
+  }
+  .keyboard .chatlog {
+    flex: 1;
+  }
+  .keyboard .chathead {
+    padding: 6px 14px;
+  }
+  .keyboard .wa-chat {
+    padding: 8px;
+  }
+  .chat .chip {
+    min-height: 43px;
+  }
+  .toast {
+    bottom: calc(var(--bar) + 14px);
+  }
+  .salon .section {
+    padding-block: 52px;
+  }
+  .section h2 {
+    font-size: clamp(2.42rem, 10.5vw, 3.4rem);
+    line-height: 1.02;
+    margin: 15px 0 25px;
+  }
+  .split {
+    gap: 22px;
+  }
+  .section .kicker {
+    letter-spacing: 0.2em;
+  }
+  .catalog .photoBox img {
+    aspect-ratio: 1.67;
+    object-position: center 36%;
+  }
+  .catalog .tabs,
+  .booking .stage0 .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    border: none;
+    margin: 0 0 13px;
+  }
+  .catalog .tabs button,
+  .booking .stage0 .tabs button {
+    min-height: 44px;
+    padding: 7px 5px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    opacity: 1;
+    font-size: 0.875rem;
+  }
+  .catalog .tabs [aria-pressed="true"],
+  .booking .stage0 .tabs [aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .rowService {
+    padding-block: 7px;
+  }
+  .rowService > button {
+    min-height: 52px;
+  }
+  .rowService span {
+    font-size: 1.52rem;
+    line-height: 1.07;
+  }
+  .rowService small {
+    max-width: 32%;
+    text-align: right;
+    font-size: 0.84rem;
+    text-wrap: balance;
+  }
+  .rowService p {
+    margin: 6px 0 12px;
+    line-height: 1.56;
+  }
+  .rowService .btn,
+  .transformLook .btn,
+  .gallery .btn {
+    width: 100%;
+    min-height: 49px;
+  }
+  .rowService .btn {
+    margin-bottom: 14px;
+  }
+  .transformLook > div:first-child,
+  .gallery > div:nth-child(2) {
+    display: contents;
+  }
+  .transformLook .kicker,
+  .gallery .kicker {
+    order: -4;
+  }
+  .transformLook h2,
+  .gallery h2 {
+    margin: -9px 0 1px;
+    order: -3;
+  }
+  .lookImage,
+  .gallery .compare {
+    order: -2;
+  }
+  .lookImage img {
+    aspect-ratio: 1.16;
+    object-fit: contain;
+    background: #403b38;
+  }
+  .transformLook .tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    margin: -9px 0 0;
+  }
+  .transformLook .tabs button {
+    font-size: 0.84rem;
+  }
+  .transformLook .swatches {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+    margin: 0;
+    padding-inline: 4px;
+  }
+  .swatches button {
+    width: min(9.6vw, 44px);
+    position: relative;
+  }
+  .swatches button:after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  .transformLook small {
+    margin: 0;
+  }
+  .gallery .thumbs {
+    margin: 0;
+    width: 100%;
+  }
+  .gallery p {
+    font-size: 0.91rem;
+  }
+  .compare input {
+    touch-action: pan-y;
+  }
+  article .under,
+  .studio .under,
+  footer button,
+  footer a {
+    min-height: 44px;
+  }
+  .team article {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .team article h3 {
+    line-height: 1.06;
+  }
+  .team article p {
+    margin-bottom: auto;
+  }
+  .team .heart {
+    min-width: 40px;
+    min-height: 40px;
+    display: grid;
+    place-items: center;
+  }
+  .footgrid {
+    gap: 27px;
+    padding-bottom: 36px;
+  }
+  .footgrid a,
+  .footgrid button {
+    margin-top: 0;
+  }
+  .footgrid .phoneContact,.footgrid a[href^="https://wa.me"]
+  {
+    color: #f3d8b9;
+    margin-top: 7px;
+  }
+  .modal {
+    width: 100%;
+    max-height: calc(100dvh - var(--top-safe) - 14px);
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .modal .pad {
+    padding: 32px 21px calc(24px + var(--bottom-safe));
+  }
+  .modal .pad h3 {
+    padding-right: 24px;
+    font-size: 2rem;
+  }
+  .modal .cross {
+    width: 44px;
+    height: 44px;
+    top: 9px;
+    right: 10px;
+  }
+  .modal.lightbox {
+    margin: auto;
+    border-radius: 0;
+  }
+  .modal.lightbox .cross {
+    top: 6px;
+    right: 6px;
+  }
+  .modal .fields :is(input, select, textarea) {
+    font-size: 16px;
+    min-height: 46px;
+  }
+  .modal .fields .photo {
+    min-height: 48px;
+  }
+  .modal .receipt button {
+    min-height: 40px;
+  }
+  .modal .aux > * {
+    min-height: 44px;
+  }
+  .modal .aux .wa-reserva {
+    width: 100%;
+    justify-content: center;
+  }
+  .keyboard dialog[open] {
+    top: var(--view-top);
+    bottom: auto;
+    margin: 0;
+    height: var(--view-height);
+    max-height: var(--view-height);
+    border-radius: 0;
+  }
+}
+@media screen and (max-width: 740px) and (max-height: 740px) {
+  .hero .herowrap {
+    padding-top: 205px;
+    min-height: max(515px, calc(100svh - var(--bar)));
+  }
+  .hero .kicker {
+    font-size: 0.64rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.7rem, 13.2vw, 3.25rem);
+    margin: 10px 0 12px;
+  }
+  .hero p {
+    font-size: 0.935rem;
+    line-height: 1.47;
+  }
+  .hero .actions {
+    margin-top: 16px;
+  }
+  .hero .actions .btn {
+    min-height: 48px;
+  }
+  .pageMarks {
+    min-height: 44px;
+  }
+}
+@media screen and (max-width: 360px) {
+  .phoneDock > * {
+    font-size: 0.74rem;
+  }
+  header .logo {
+    font-size: 1.72rem;
+  }
+  .navend .line {
+    font-size: 0.77rem;
+    padding-inline: 10px;
+  }
+  .navend {
+    gap: 2px;
+  }
+  .transformLook .tabs button {
+    font-size: 0.78rem;
+  }
+  .salon .hero .actions .btn {
+    font-size: 0.9rem;
+  }
+}
+@media screen and (max-width: 740px) and (max-height: 610px) {
+  .hero .herowrap {
+    padding-top: 174px;
+    min-height: calc(100svh - var(--bar));
+  }
+  .hero p {
+    display: none;
+  }
+  .hero h1 {
+    margin: 12px 0;
+  }
+}
+@media screen and (max-height: 500px) and (min-width: 510px) and (max-width: 980px) and (orientation: landscape) {
+  :root {
+    --bar: calc(52px + env(safe-area-inset-bottom));
+    scroll-padding-top: 54px;
+    scroll-padding-bottom: var(--bar);
+  }
+  .salon {
+    padding-bottom: var(--bar);
+  }
+  .salon .wrap {
+    width: calc(
+      100% - 2 * max(5vw, env(safe-area-inset-left), env(safe-area-inset-right))
+    );
+    max-width: none;
+  }
+  header .wrap,
+  header.stuck .wrap {
+    height: 54px;
+  }
+  .navend .line,
+  .mine,
+  .hero .pager,
+  .hero .actions .under,
+  .hero p,
+  .salon .luna,
+  .salon .wa-float {
+    display: none;
+  }
+  header .logo {
+    font-size: 1.5rem;
+  }
+  header .logo small {
+    font-size: 0.43rem;
+    margin-top: 4px;
+  }
+  header .navend .mobile.icon {
+    width: 44px;
+  }
+  .salon .hero {
+    min-height: 0;
+    height: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  .salon .hero .scene {
+    inset: 0 -3% 0 3%;
+    height: 100%;
+    mask-image: linear-gradient(90deg, transparent, black 30%);
+  }
+  .salon .hero.slide0 .scene img {
+    object-position: 50% 10%;
+  }
+  .salon .hero:not(.slide0) .scene {
+    left: 35%;
+    mask-image: linear-gradient(90deg, transparent, black 33%);
+  }
+  .salon .hero:after {
+    background: linear-gradient(
+      90deg,
+      #160b07ce 0,
+      #160b0775 44%,
+      transparent 67%
+    );
+  }
+  .hero .herowrap {
+    min-height: max(265px, calc(100svh - var(--bar)));
+    height: auto;
+    padding: 60px 0 0;
+    justify-content: center;
+    align-items: start;
+  }
+  .hero .kicker {
+    font-size: 0.62rem;
+  }
+  .salon .hero h1 {
+    font-size: clamp(2.25rem, min(7.1vw, 14svh), 4.1rem);
+    margin: 9px 0 12px;
+  }
+  .hero .actions {
+    margin: 0;
+  }
+  .salon .hero .actions .btn {
+    width: auto;
+    min-height: 43px;
+    padding: 10px 15px;
+    font-size: 0.83rem;
+  }
+  .hero .pageMarks {
+    display: flex;
+    align-items: center;
+    min-height: 33px;
+  }
+  .hero .pageMarks button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    min-height: 35px;
+  }
+  .hero .pageMarks i {
+    display: block;
+    width: 32px;
+    height: 3px;
+    background: #f5d5b160;
+    border-radius: 2px;
+  }
+  .hero .pageMarks [aria-pressed="true"] i {
+    background: var(--gold);
+  }
+  .phoneDock {
+    position: fixed;
+    z-index: 8;
+    inset: auto 0 0;
+    display: flex;
+    min-height: var(--bar);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    background: var(--paper);
+    box-shadow: 0 -4px 24px #21150d12;
+  }
+  .phoneDock > * {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-weight: 650;
+    font-size: 0.78rem;
+  }
+  .phoneDock img {
+    height: 27px;
+    width: 27px;
+    border-radius: 50%;
+  }
+  .phoneDock svg {
+    width: 20px;
+  }
+  .phoneDock .phoneContact {
+    color: #096447;
+  }
+  .chat {
+    bottom: 0;
+    right: 0;
+    max-height: var(--view-height, 100dvh);
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 520px);
+  }
+  .chatlog {
+    min-height: 0;
+    max-height: none;
+  }
+  .chathead,
+  .chat form,
+  .wa-chat {
+    flex-shrink: 0;
+    padding: 7px 14px;
+  }
+  .chat form input {
+    height: 38px;
+  }
+}
+@media screen and (max-width: 740px) {
+  .modal .success .aux .wa-reserva {
+    font-size: 0.89rem;
+    min-height: 49px;
+    order: -1;
+    font-weight: 600;
+  }
+  .modal .success h3 {
+    padding-right: 0;
+  }
+  .visit .aux .wa-reserva {
+    order: -1;
+  }
+  .salon .transformLook .kicker,
+  .salon .gallery .kicker,
+  .transformLook h2,
+  .gallery h2 {
+    align-self: flex-start;
+  }
+  .salon .contrast .transformLook .tabs {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .salon .contrast .transformLook .tabs button {
+    font-size: clamp(0.75rem, 3.4vw, 0.92rem);
+  }
+}

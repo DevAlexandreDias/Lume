@@ -13,6 +13,7 @@ import {
   Gift,
   Settings,
   Menu,
+  X,
   Store,
   Plus,
   ChevronLeft,
@@ -384,6 +385,7 @@ function Agenda({ open }: Open) {
   const list = d.visits
     .filter((v) => v.status < 4 && v.items.some((i) => !pid || i.pid === pid))
     .sort(sortV);
+  const dayVisits = list.filter((v) => v.day === day);
   const from =
     mode === 1 ? add(day, -date(day).getDay()) : day.slice(0, 7) + "-01";
   const days = Array.from(
@@ -433,7 +435,7 @@ function Agenda({ open }: Open) {
   }
   return (
     <>
-      <div className="toolbar">
+      <div className="toolbar agendaFilters">
         <Tabs list={["Dia", "Semana", "Mês"]} current={mode} on={view} />
         <select
           aria-label="Profissional"
@@ -457,7 +459,7 @@ function Agenda({ open }: Open) {
           Encaixe
         </button>
       </div>
-      <div className="toolbar">
+      <div className="toolbar agendaDay">
         <button aria-label="Anterior" onClick={() => move(-1)}>
           <ChevronLeft />
         </button>
@@ -472,6 +474,64 @@ function Agenda({ open }: Open) {
         </button>
         <button onClick={() => pick(today())}>Hoje</button>
         <p>{fmt(day, true)}</p>
+      </div>
+      <div className="pocketAgenda">
+        {mode !== 0 && (
+          <div className="monthGrid">
+            {["D", "S", "T", "Q", "Q", "S", "S"].map((weekday, i) => (
+              <small key={i}>{weekday}</small>
+            ))}
+            {days.map((x, i) => {
+              const count = list.filter((v) => v.day === x).length;
+              return (
+                <button
+                  key={x}
+                  aria-label={fmt(x, true) + " · " + count + " horários"}
+                  aria-pressed={x === day}
+                  onClick={() => pick(x)}
+                  style={
+                    i === 0
+                      ? { gridColumnStart: date(x).getDay() + 1 }
+                      : undefined
+                  }
+                >
+                  {date(x).getDate()}
+                  {!!count && <i />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div className="pocketList">
+          <p>
+            {fmt(day, true)} · {dayVisits.length}{" "}
+            {dayVisits.length === 1 ? "horário" : "horários"}
+          </p>
+          {dayVisits.length === 0 && (
+            <p>
+              {opening(d.cfg, day)
+                ? "Ainda não há reservas."
+                : "Salão fechado nesta data."}
+            </p>
+          )}
+          {dayVisits.map((v) => (
+            <button key={v.id} onClick={() => open(v)}>
+              <div>
+                <b>{clock(v.at)}</b>
+                <small>{clock(v.at + duration(v.items))}</small>
+              </div>
+              <div>
+                <b>{v.client.name}</b>
+                <small>{names(v)}</small>
+                <small>{staff(d, v)}</small>
+                <span className={"badge b" + (v.block ? 4 : v.status)}>
+                  {v.block ? "Bloqueado" : status[v.status]}
+                </span>
+              </div>
+              <ChevronRight size={17} />
+            </button>
+          ))}
+        </div>
       </div>
       {mode === 0 ? (
         <div className="gridscroll">
@@ -605,7 +665,7 @@ function Agenda({ open }: Open) {
         </div>
       )}
       {opening(d.cfg, day) === 0 && mode === 0 && (
-        <p>Salão fechado nesta data.</p>
+        <p className="desktopClosed">Salão fechado nesta data.</p>
       )}
       {blocking && (
         <Modal label="Bloqueio" close={() => block(false)}>
@@ -1548,6 +1608,13 @@ export default function Admin() {
   }, [page]);
   return (
     <div className={"admin " + (sidebar ? "sideOpen" : "")}>
+      {sidebar && (
+        <button
+          className="adminshade"
+          aria-label="Fechar menu"
+          onClick={() => show(false)}
+        />
+      )}
       <aside>
         <Link to="/">
           <Logo />
@@ -1575,16 +1642,27 @@ export default function Admin() {
       </aside>
       <main>
         <div className="adminhead">
-          <button aria-label="Menu do painel" onClick={() => show(!sidebar)}>
-            <Menu />
+          <button
+            aria-label="Menu do painel"
+            aria-expanded={sidebar}
+            onClick={() => show(!sidebar)}
+          >
+            {sidebar ? <X /> : <Menu />}
           </button>
           <div>
             <small>GESTÃO · DEMONSTRAÇÃO LOCAL</small>
             <h1>{menu[page]}</h1>
           </div>
-          <button className="btn dark" onClick={() => book({ admin: true })}>
+          <button
+            className="btn dark"
+            aria-label="Novo horário"
+            onClick={() => {
+              show(false);
+              book({ admin: true });
+            }}
+          >
             <Plus size={18} />
-            Novo horário
+            <span>Novo horário</span>
           </button>
         </div>
         <div className="fade" key={page}>

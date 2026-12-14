@@ -27,6 +27,7 @@ import {
   type Start,
 } from "./store";
 import {
+  add,
   type Visit,
   type Client,
   blank,
@@ -65,6 +66,7 @@ const close = () => ui({ book: undefined, account: false });
 const mask = (s: string) =>
   s
     .replace(/\D/g, "")
+    .replace(/^55(?=\d{10,11}$)/, "")
     .slice(0, 11)
     .replace(/^(\d{2})(\d)/, "($1) $2")
     .replace(/(\d{4,5})(\d{4})$/, "$1-$2");
@@ -106,6 +108,17 @@ function Details({
   return (
     <form
       id="details"
+      onChange={(e) => {
+        const fields = new FormData(e.currentTarget);
+        const changed = Object.fromEntries(
+          ["name", "phone", "email", "length", "hair", "notes"].map((k) => [
+            k,
+            String(fields.get(k) ?? ""),
+          ]),
+        );
+        const target = e.target;
+        if (target.name in changed) set({ ...client, ...changed });
+      }}
       className="fields"
       onSubmit={handleSubmit((v) => done({ ...client, ...v }))}
     >
@@ -148,6 +161,7 @@ function Details({
           placeholder="(83) 90000-0000"
           inputMode="tel"
           {...register("phone", {
+            setValueAs: mask,
             onChange: (e) => {
               e.target.value = mask(e.target.value);
             },
@@ -157,7 +171,7 @@ function Details({
       </label>
       <label>
         E-mail opcional
-        <input {...register("email")} />
+        <input inputMode="email" autoCapitalize="none" {...register("email")} />
         {errors.email?.message}
       </label>
       <label>
@@ -396,6 +410,7 @@ function Booking({ start }: { start: Start }) {
     () => next(d, selected, pid, old?.id),
     [d, selected, pid],
   );
+  const [expanded, expand] = useState(false);
   const [day, change] = useState(start.day || nearest?.day || today()),
     [month, show] = useState(day.slice(0, 7));
   const first = date(month + "-01"),
@@ -415,6 +430,14 @@ function Booking({ start }: { start: Start }) {
       ),
     [month],
   );
+  const weekStart = add(day, -date(day).getDay());
+  function moveWeek(by: number) {
+    const start = add(weekStart, by * 7);
+    const firstOpen = Array.from({ length: 7 }, (_, i) => add(start, i)).find(
+      (s) => slots(d, selected, pid, s, old?.id, true).length,
+    );
+    pickDay(firstOpen || start);
+  }
   const list = slots(d, selected, pid, day, old?.id),
     slot = list.find((s) => s.at === at);
   const group = pros.filter(
@@ -492,7 +515,7 @@ function Booking({ start }: { start: Start }) {
         </div>
       </div>
       <div className="stepbody">
-        <div className="fade" key={step}>
+        <div className={"fade stage" + step} key={step}>
           {step === 0 && (
             <>
               <p>Escolha um ou mais serviços.</p>
@@ -584,55 +607,115 @@ function Booking({ start }: { start: Start }) {
           )}
           {step === 2 && (
             <>
-              <div className="month">
-                <button
-                  aria-label="Mês anterior"
-                  disabled={month <= today().slice(0, 7)}
-                  onClick={() => {
-                    show(shift(-1));
-                    time(-1);
-                  }}
-                >
-                  <ChevronLeft />
-                </button>
-                {first.toLocaleDateString("pt-BR", {
-                  month: "long",
-                  year: "numeric",
-                })}
-                <button
-                  aria-label="Próximo mês"
-                  onClick={() => {
-                    show(shift(1));
-                    time(-1);
-                  }}
-                >
-                  <ChevronRight />
-                </button>
-              </div>
-              <div className="days">
-                {["D", "S", "T", "Q", "Q", "S", "S"].map((l, i) => (
-                  <small key={i}>{l}</small>
-                ))}
-                {days.map((s, i) => (
+              <div className="phoneWeek">
+                <div className="weekHeading">
                   <button
-                    key={s}
-                    className={s === today() ? "today" : ""}
-                    style={
-                      !i ? { gridColumnStart: first.getDay() + 1 } : undefined
-                    }
-                    aria-pressed={s === day}
-                    aria-label={fmt(s, true)}
-                    disabled={!slots(d, selected, pid, s, old?.id, true).length}
-                    onClick={() => pickDay(s)}
+                    aria-label="Semana anterior"
+                    disabled={weekStart <= today()}
+                    onClick={() => moveWeek(-1)}
                   >
-                    {i + 1}
+                    <ChevronLeft size={20} />
                   </button>
-                ))}
+                  <button
+                    aria-expanded={expanded}
+                    onClick={() => {
+                      show(day.slice(0, 7));
+                      expand(!expanded);
+                    }}
+                  >
+                    <CalendarPlus size={18} />
+                    {expanded ? "Ver semana" : "Ver mês"}
+                  </button>
+                  <button
+                    aria-label="Próxima semana"
+                    onClick={() => moveWeek(1)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+                {!expanded && (
+                  <div className="dateRail">
+                    {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(
+                      (w, i) => {
+                        const x = add(weekStart, i);
+                        return (
+                          <button
+                            key={x}
+                            disabled={
+                              !slots(d, selected, pid, x, old?.id, true).length
+                            }
+                            aria-pressed={day === x}
+                            aria-label={fmt(x, true)}
+                            onClick={() => pickDay(x)}
+                          >
+                            <small>{w}</small>
+                            <b>{pad(date(x).getDate())}</b>
+                          </button>
+                        );
+                      },
+                    )}
+                  </div>
+                )}
+              </div>
+              <div
+                className={expanded ? "monthView expandedMonth" : "monthView"}
+              >
+                <div className="month">
+                  <button
+                    aria-label="Mês anterior"
+                    disabled={month <= today().slice(0, 7)}
+                    onClick={() => {
+                      show(shift(-1));
+                      time(-1);
+                    }}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  {first.toLocaleDateString("pt-BR", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                  <button
+                    aria-label="Próximo mês"
+                    onClick={() => {
+                      show(shift(1));
+                      time(-1);
+                    }}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+                <div className="days">
+                  {["D", "S", "T", "Q", "Q", "S", "S"].map((l, i) => (
+                    <small key={i}>{l}</small>
+                  ))}
+                  {days.map((s, i) => (
+                    <button
+                      key={s}
+                      className={s === today() ? "today" : ""}
+                      style={
+                        !i ? { gridColumnStart: first.getDay() + 1 } : undefined
+                      }
+                      aria-pressed={s === day}
+                      aria-label={fmt(s, true)}
+                      disabled={
+                        !slots(d, selected, pid, s, old?.id, true).length
+                      }
+                      onClick={() => {
+                        pickDay(s);
+                        expand(false);
+                      }}
+                    >
+                      {i + 1}
+                    </button>
+                  ))}
+                </div>
               </div>
               {nearest && (
                 <button
                   className="next"
                   onClick={() => {
+                    expand(false);
                     pickDay(nearest.day);
                     time(nearest.at);
                   }}
@@ -692,7 +775,7 @@ function Booking({ start }: { start: Start }) {
             ))}
         </div>
       </div>
-      <div className="stepfoot">
+      <div className="stepfoot" data-step={step}>
         <small>
           {step === 3 ? "Use dados fictícios. " : ""}Demonstração local · Sem
           cobrança
@@ -703,7 +786,7 @@ function Booking({ start }: { start: Start }) {
               Voltar
             </button>
           )}
-          <div className="total">
+          <div className="total" aria-live="polite">
             {money(sum(selected))} · {dur(duration(selected))}
             {step === 2 && slot && (
               <small>

@@ -10,6 +10,8 @@ import {
 import { Link } from "react-router-dom";
 import {
   CalendarDays,
+  CalendarCheck2,
+  Scissors,
   UserRound,
   Menu,
   X,
@@ -83,6 +85,15 @@ function Hero() {
     [active, setActive] = useState(0),
     [stuck, setStuck] = useState(false);
   const reduced = useReducedMotion();
+  const swiping = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menu]);
   const slides = [
     [cfg.hero, "Hair design & beauty", cfg.title, cfg.sub, cfg.copy],
     [
@@ -122,12 +133,29 @@ function Hero() {
   }, []);
   return (
     <>
+      {menu && (
+        <button
+          aria-label="Fechar navegação"
+          className="navshade"
+          onClick={() => setMenu(false)}
+        />
+      )}
       <header className={stuck || menu ? "stuck" : ""}>
         <div className="wrap flex items-center justify-between">
-          <button onClick={() => go(0)} aria-label="Início do site">
+          <button
+            onClick={() => {
+              setMenu(false);
+              go(0);
+            }}
+            aria-label="Início do site"
+          >
             <Logo />
           </button>
-          <nav className={menu ? "open" : ""}>
+          <nav
+            aria-label="Navegação do salão"
+            id="salon-nav"
+            className={menu ? "open" : ""}
+          >
             {nav.map((n, i) => (
               <button
                 key={n}
@@ -158,16 +186,26 @@ function Hero() {
               className="icon mine"
               aria-label="Meus horários"
               title="Meus horários"
-              onClick={() => ui({ account: true })}
+              onClick={() => {
+                setMenu(false);
+                ui({ account: true });
+              }}
             >
               <UserRound size={21} />
             </button>
-            <button className="btn line" onClick={() => book()}>
+            <button
+              className="btn line"
+              onClick={() => {
+                setMenu(false);
+                book();
+              }}
+            >
               Agendar horário
             </button>
             <button
               className="mobile icon"
               aria-label="Menu"
+              aria-controls="salon-nav"
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
@@ -178,6 +216,27 @@ function Hero() {
       </header>
       <section
         id="part0"
+        aria-label="Destaques do salão"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          swiping.current =
+            e.touches.length === 1 && !(e.target as Element).closest("button")
+              ? { x: t.clientX, y: t.clientY }
+              : null;
+        }}
+        onTouchCancel={() => {
+          swiping.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const start = swiping.current;
+          swiping.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0],
+            dx = t.clientX - start.x,
+            dy = t.clientY - start.y;
+          if (Math.abs(dx) > 52 && Math.abs(dx) > 1.6 * Math.abs(dy))
+            setSlide((n) => (n + (dx < 0 ? 1 : 2)) % slides.length);
+        }}
         className={"hero slide" + slide}
         onPointerMove={(e) => {
           if (!reduced && e.pointerType === "mouse") {
@@ -225,6 +284,22 @@ function Hero() {
                 Explorar serviços
               </button>
             </div>
+          </div>
+          <div
+            className="pageMarks"
+            role="group"
+            aria-label="Escolher destaque"
+          >
+            {slides.map((item, i) => (
+              <button
+                key={i}
+                aria-label={item[1]}
+                aria-pressed={i === slide}
+                onClick={() => setSlide(i)}
+              >
+                <i />
+              </button>
+            ))}
           </div>
           <div className="pager">
             <button
@@ -681,6 +756,14 @@ function Luna() {
     >([]);
   const chat = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") toggle(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+  useEffect(() => {
     if (chat.current) chat.current.scrollTop = chat.current.scrollHeight;
   }, [history, open]);
   function ask(user: string) {
@@ -780,75 +863,101 @@ function Luna() {
     setQ("");
   }
   return open ? (
-    <aside className="chat">
-      <div className="chathead">
-        <img src={img("team5")} alt="" />
-        <div>
-          <b>Luna</b>
-          <small>Assistente virtual · Demonstração</small>
-        </div>
-        <button
-          className="icon"
-          aria-label="Fechar conversa"
-          onClick={() => toggle(false)}
-        >
-          <X />
-        </button>
-      </div>
-      <div className="chatlog" ref={chat} aria-live="polite">
-        <p>
-          Oi! Sou a Luna. Posso ajudar você a escolher um serviço ou encontrar
-          um horário.
-        </p>
-        {!history.length &&
-          [
-            "Quanto custa uma escova?",
-            "Tem horário amanhã?",
-            "Quem trabalha com loiros?",
-            "Como remarcar?",
-          ].map((s) => (
-            <button className="chip" key={s} onClick={() => ask(s)}>
-              {s}
-            </button>
-          ))}
-        {history.map((h, i) => (
-          <div key={i}>
-            <p className="user">{h.user}</p>
-            <p>{h.text}</p>
-            <button
-              className="under"
-              onClick={() => {
-                toggle(false);
-                h.account
-                  ? ui({ account: true })
-                  : book({ ids: [h.sid!], day: h.day });
-              }}
-            >
-              {h.account ? "Meus horários" : "Agendar agora"}
-            </button>
+    <>
+      <button
+        aria-label="Fechar assistente"
+        className="chatshade"
+        onClick={() => toggle(false)}
+      />
+      <aside className="chat" aria-label="Luna">
+        <div className="chathead">
+          <img src={img("team5")} alt="" />
+          <div>
+            <b>Luna</b>
+            <small>Assistente virtual · Demonstração</small>
           </div>
-        ))}
-      </div>
-      <WhatsApp className="wa-chat">Falar com o salão no WhatsApp</WhatsApp>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          ask(q);
-        }}
-      >
-        <input
-          value={q}
-          placeholder="Escreva sua pergunta"
-          aria-label="Pergunta para Luna"
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <button aria-label="Enviar">
-          <Send size={20} />
-        </button>
-      </form>
-    </aside>
+          <button
+            className="icon"
+            aria-label="Fechar conversa"
+            onClick={() => toggle(false)}
+          >
+            <X />
+          </button>
+        </div>
+        <div className="chatlog" ref={chat} aria-live="polite">
+          <p>
+            Oi! Sou a Luna. Posso ajudar você a escolher um serviço ou encontrar
+            um horário.
+          </p>
+          {!history.length &&
+            [
+              "Quanto custa uma escova?",
+              "Tem horário amanhã?",
+              "Quem trabalha com loiros?",
+              "Como remarcar?",
+            ].map((s) => (
+              <button className="chip" key={s} onClick={() => ask(s)}>
+                {s}
+              </button>
+            ))}
+          {history.map((h, i) => (
+            <div key={i}>
+              <p className="user">{h.user}</p>
+              <p>{h.text}</p>
+              <button
+                className="under"
+                onClick={() => {
+                  toggle(false);
+                  h.account
+                    ? ui({ account: true })
+                    : book({ ids: [h.sid!], day: h.day });
+                }}
+              >
+                {h.account ? "Meus horários" : "Agendar agora"}
+              </button>
+            </div>
+          ))}
+        </div>
+        <WhatsApp className="wa-chat">Falar com o salão no WhatsApp</WhatsApp>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            ask(q);
+          }}
+        >
+          <input
+            value={q}
+            placeholder="Escreva sua pergunta"
+            aria-label="Pergunta para Luna"
+            onChange={(e) => setQ(e.target.value)}
+          />
+          <button aria-label="Enviar">
+            <Send size={20} />
+          </button>
+        </form>
+      </aside>
+    </>
   ) : (
     <>
+      <div
+        className="phoneDock"
+        role="navigation"
+        aria-label="Atalhos do salão"
+      >
+        <button onClick={() => go(1)}>
+          <Scissors />
+          Serviços
+        </button>
+        <button onClick={() => ui({ account: true })}>
+          <CalendarCheck2 />
+          Meus horários
+        </button>
+        <WhatsApp className="phoneContact">WhatsApp</WhatsApp>
+        <button onClick={() => toggle(true)} aria-label="Conversar com a Luna">
+          <img src={img("team5")} alt="" />
+          Luna
+        </button>
+      </div>
       <WhatsApp className="wa-float">{null}</WhatsApp>
       <button
         className="luna"
@@ -866,7 +975,7 @@ function Luna() {
 }
 export default function Home() {
   return (
-    <main>
+    <main className="salon">
       <Hero />
       <Services />
       <Transform />

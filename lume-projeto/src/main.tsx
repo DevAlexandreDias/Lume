@@ -6,6 +6,7 @@ import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource-variable/manrope/index.css";
 import "./style.css";
+import "./mobile.css";
 import { useApp } from "./store";
 import Home from "./Home";
 const Admin = lazy(() => import("./Admin"));
@@ -16,6 +17,30 @@ const Router =
     ? HashRouter
     : BrowserRouter;
 function App() {
+  useEffect(() => {
+    const vp = window.visualViewport;
+    if (!vp) return;
+    const fit = () => {
+      if (vp.scale !== 1) return;
+      const keyboard = window.innerHeight - vp.height > 110;
+      document.documentElement.style.setProperty(
+        "--view-height",
+        keyboard ? vp.height + "px" : "100dvh",
+      );
+      document.documentElement.style.setProperty(
+        "--view-top",
+        keyboard ? vp.offsetTop + "px" : "0px",
+      );
+      document.documentElement.classList.toggle("keyboard", keyboard);
+    };
+    fit();
+    vp.addEventListener("resize", fit);
+    vp.addEventListener("scroll", fit);
+    return () => {
+      vp.removeEventListener("resize", fit);
+      vp.removeEventListener("scroll", fit);
+    };
+  }, []);
   const {
     d: { cfg },
     book,
