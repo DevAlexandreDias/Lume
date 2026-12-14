@@ -4,7 +4,7 @@ Demonstração de salão da KODEX em português brasileiro. Requer Node 22.14+ e
 
 O atalho “Painel do salão” fica no rodapé e no menu mobile. A administração usa /admin no site principal e #/admin em GitHub Pages. Para demonstrar, faça uma reserva com os dados fictícios e abra o painel na mesma origem e navegador. Em Configurações, personalize a marca e restaure o conjunto inicial. Para serviços novos, vincule pelo menos uma profissional pelo cadastro correspondente.
 
-Os dados são simulados e persistidos no localStorage de cada origem. Sem login, servidor, integração externa, mensagens reais ou cobrança. Não use dados reais. O sistema de pontos conta visitas concluídas. No cronograma de três sessões, o valor é do pacote e a reserva é da primeira sessão. A prévia de cabelo aplica filtros sobre imagens ilustrativas.
+Os dados são simulados e persistidos no localStorage de cada origem. Sem login, servidor ou cobrança. Os links do WhatsApp abrem uma conversa real com o salão. A mensagem é enviada somente se a pessoa decidir enviá-la no WhatsApp. A simulação não garante uma vaga real. Não use dados reais. O sistema de pontos conta visitas concluídas. No cronograma de três sessões, o valor é do pacote e a reserva é da primeira sessão. A prévia de cabelo aplica filtros sobre imagens ilustrativas.
 
 ## Organização
 

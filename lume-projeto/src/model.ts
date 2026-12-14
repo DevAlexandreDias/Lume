@@ -1,3 +1,4 @@
+export const salonPhone = "+55 83 99971-6829";
 export type Service = {
   id: string;
   name: string;
@@ -323,7 +324,7 @@ export function seed(): Data {
     copy: "Um espaço dedicado ao cuidado, à transformação e à expressão da sua personalidade.",
     address: "Av. das Camélias, 128 · João Pessoa, PB",
     ig: "@lume.exemplo",
-    phone: "(83) 90000-0000",
+    phone: salonPhone,
     open: 480,
     close: 1140,
     sat: 1080,

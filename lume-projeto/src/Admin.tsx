@@ -1,3 +1,4 @@
+import { whatsappLink } from "./whatsapp";
 import { useState, useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -1413,6 +1414,8 @@ function SettingsView({ loyal = false }: { loyal?: boolean }) {
             e.preventDefault();
             if (a.open >= Math.min(a.close, a.sat))
               return toast("Confira o horário de fechamento.");
+            if (!whatsappLink(a.phone))
+              return toast("Confira o WhatsApp com DDD.");
             save({ cfg: a }, "Configuração salva");
           }}
         >

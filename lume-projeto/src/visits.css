@@ -165,7 +165,8 @@
   font-weight: 650;
 }
 .times button,
-.aux button {
+.aux button,
+.aux a {
   display: flex;
   align-items: center;
   gap: 7px;

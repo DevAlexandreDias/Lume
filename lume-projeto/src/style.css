@@ -1273,3 +1273,56 @@ body:has(dialog[open]) {
     font-size: 0.43rem;
   }
 }
+.wa-float,
+.wa-chat,
+.wa-reserva {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: white;
+  background: #117552;
+}
+.wa-float {
+  position: fixed;
+  bottom: 105px;
+  right: calc(3vw + 4px);
+  width: 54px;
+  height: 54px;
+  z-index: 11;
+  border-radius: 50%;
+  box-shadow: 0 4px 22px #170e0c36;
+  border: 1px solid #ffffff77;
+}
+.wa-float svg {
+  width: 30px;
+  height: 30px;
+}
+.wa-float:hover,
+.wa-chat:hover,
+.wa-reserva:hover {
+  background: #08583d;
+}
+.wa-float:hover {
+  scale: 1.065;
+}
+.wa-chat {
+  font-size: 0.87rem;
+  font-weight: 600;
+  padding: 12px;
+}
+.chatlog {
+  max-height: min(52svh, calc(100svh - 248px));
+}
+@media (max-width: 740px) {
+  .wa-float {
+    bottom: 84px;
+    right: calc(5% + 2px);
+    height: 48px;
+    width: 48px;
+  }
+  .wa-float svg {
+    width: 26px;
+    height: 26px;
+  }
+}

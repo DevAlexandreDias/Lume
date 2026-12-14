@@ -23,13 +23,22 @@ import {
   MapPin,
   Clock3,
   Instagram,
-  MessageCircle,
   Send,
   Check,
   Sparkles,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Logo, Tabs, Modal, toast, useData, book, save, ui } from "./store";
+import {
+  WhatsApp,
+  Logo,
+  Tabs,
+  Modal,
+  toast,
+  useData,
+  book,
+  save,
+  ui,
+} from "./store";
 import {
   img,
   cats,
@@ -626,10 +635,7 @@ function Studio() {
                 <Instagram />
                 {cfg.ig}
               </p>
-              <p>
-                <MessageCircle />
-                {cfg.phone}
-              </p>
+              <WhatsApp>WhatsApp · {cfg.phone}</WhatsApp>
             </div>
             <div>
               <h3>Atendimento</h3>
@@ -823,6 +829,7 @@ function Luna() {
           </div>
         ))}
       </div>
+      <WhatsApp className="wa-chat">Falar com o salão no WhatsApp</WhatsApp>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -841,17 +848,20 @@ function Luna() {
       </form>
     </aside>
   ) : (
-    <button
-      className="luna"
-      title="Conversar com a Luna"
-      aria-label="Conversar com a Luna"
-      onClick={() => toggle(true)}
-    >
-      <img src={img("team5")} alt="" />
-      <i>
-        <Sparkles size={13} />
-      </i>
-    </button>
+    <>
+      <WhatsApp className="wa-float">{null}</WhatsApp>
+      <button
+        className="luna"
+        title="Conversar com a Luna"
+        aria-label="Conversar com a Luna"
+        onClick={() => toggle(true)}
+      >
+        <img src={img("team5")} alt="" />
+        <i>
+          <Sparkles size={13} />
+        </i>
+      </button>
+    </>
   );
 }
 export default function Home() {

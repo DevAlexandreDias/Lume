@@ -8,12 +8,12 @@ import {
   ChevronRight,
   CalendarPlus,
   Printer,
-  MessageCircle,
   Heart,
   UsersRound,
   Gift,
 } from "lucide-react";
 import {
+  WhatsApp,
   book,
   download,
   Modal,
@@ -272,8 +272,7 @@ function calendar(v: Visit) {
   );
 }
 function VisitActions({ v, admin = false }: { v: Visit; admin?: boolean }) {
-  const d = useData(),
-    [whats, set] = useState(false);
+  const d = useData();
   return (
     <>
       <div className="aux">
@@ -288,16 +287,14 @@ function VisitActions({ v, admin = false }: { v: Visit; admin?: boolean }) {
               onClick={() => {
                 if (confirm("Cancelar esta reserva e liberar o horário?")) {
                   save(saveVisit(d, { ...v, status: 4 }), "Reserva cancelada");
-                  set(false);
                 }
               }}
             >
               Cancelar
             </button>
-            <button onClick={() => set(!whats)}>
-              <MessageCircle />
-              Simular WhatsApp
-            </button>
+            <WhatsApp className="wa-reserva" visit={v}>
+              Consultar horário pelo WhatsApp
+            </WhatsApp>
           </>
         ) : (
           <button onClick={() => book({ visit: v, repeat: true, admin })}>
@@ -309,11 +306,10 @@ function VisitActions({ v, admin = false }: { v: Visit; admin?: boolean }) {
           Comprovante
         </button>
       </div>
-      {whats && (
-        <p className="whats">
-          Prévia sem envio · Olá, {v.client.name}! Seu horário no {d.cfg.name}{" "}
-          para {names(v)} está reservado para {fmt(v.day)} às {clock(v.at)}.
-          Código {v.id}.
+      {v.status < 2 && future(v.day, v.at) && (
+        <p className="small">
+          Esta reserva é uma simulação. Para agendar de verdade, confirme a
+          disponibilidade com o salão.
         </p>
       )}
     </>
@@ -469,7 +465,7 @@ function Booking({ start }: { start: Start }) {
               ? "Reserva cancelada"
               : old
                 ? "Horário atualizado!"
-                : "Seu momento está reservado!"}
+                : "Simulação concluída!"}
           </h3>
           <Receipt v={done} />
           <VisitActions v={done} admin={admin} />

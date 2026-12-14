@@ -1,7 +1,8 @@
+import { whatsappLink } from "./whatsapp";
 import { create } from "zustand";
 import { useRef, useEffect, type ReactNode } from "react";
 import { X, ImagePlus, Check } from "lucide-react";
-import { seed, type Data, type Visit } from "./model";
+import { salonPhone, seed, type Data, type Visit } from "./model";
 export type Start = {
   ids?: string[];
   pid?: string;
@@ -20,7 +21,10 @@ function read() {
     return null;
   }
 }
-const start = read() || seed();
+const stored = read();
+const start = stored || seed();
+const migratePhone = start.cfg.phone === "(83) 90000-0000";
+if (migratePhone) start.cfg.phone = salonPhone;
 export const useApp = create<State>(() => ({
   d: start,
   account: false,
@@ -46,11 +50,55 @@ export function save(patch: Partial<Data>, msg = "") {
   if (msg) toast(msg);
   return true;
 }
-if (!read()) save(start);
+if (!stored || migratePhone) save(start);
 window.addEventListener("storage", (e) => {
   if (e.key === key && e.newValue) ui({ d: JSON.parse(e.newValue) });
 });
 export const book = (opt: Start = {}) => ui({ book: opt, account: false });
+export function WhatsApp({
+  visit,
+  className,
+  children,
+}: {
+  visit?: Visit;
+  className?: string;
+  children: ReactNode;
+}) {
+  const phone = useApp((state) => state.d.cfg.phone);
+  const href = whatsappLink(phone, visit);
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      title="Abrir conversa no WhatsApp"
+      aria-label={
+        className === "wa-float" ? "Falar com o salão no WhatsApp" : undefined
+      }
+    >
+      <svg
+        aria-hidden="true"
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M3.6 17a9.8 9.8 0 1 1 3.6 3.5L2 22l1.6-5Z" />
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M7.7 6.8c-.5.4-1.1 1.4-1.1 2.4 0 1.8 1.8 4.3 3.7 5.9 1.9 1.5 4.3 2.6 5.8 2.1 1.3-.4 1.9-1.3 1.8-2.3 0-.3-.3-.4-.6-.6l-2.3-1.1c-.4-.2-.6-.1-.8.2l-1 1.1c-.2.2-.4.2-.8 0a9.2 9.2 0 0 1-3-2.9c-.2-.4 0-.5.1-.7l.8-1c.2-.3.1-.5 0-.8l-1-2.2c-.2-.5-1.2-.5-1.6-.1Z"
+        />
+      </svg>
+      {children}
+    </a>
+  );
+}
 export function Logo() {
   const { cfg } = useData();
   return cfg.logo ? (
